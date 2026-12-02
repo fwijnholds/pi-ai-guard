@@ -1,0 +1,6 @@
+node_modules/
+*.env
+.env*
+!island-guard.env.example
+*.log
+.DS_Store
