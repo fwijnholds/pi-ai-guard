@@ -18,6 +18,7 @@ COPY docker/agent-link /opt/agent-link
 RUN pi install /opt/pi-ai-guard \
  && pi install /opt/mock/mock-provider.ts \
  && pi install /opt/agent-link/extension.ts \
+ && pi install npm:@dietrichgebert/ponytail@5.3.3 \
  && node -e 'const f="/root/.pi/agent/settings.json",fs=require("fs"),s=JSON.parse(fs.readFileSync(f));s.defaultProvider="mock";s.defaultModel="mock-model";fs.writeFileSync(f,JSON.stringify(s,null,2))' \
  && cat /root/.pi/agent/settings.json
 
