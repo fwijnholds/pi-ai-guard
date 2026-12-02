@@ -1,7 +1,8 @@
 import type { UserDetails } from "./identity.ts";
 import { parseVerdict, type Verdict } from "./verdict.ts";
 
-export const AGENT_TYPE = "pi-dev";
+/** Default agent_type; the Island integration for Pi is registered as "dev-pi". Override with ISLAND_AGENT_TYPE. */
+export const AGENT_TYPE = "dev-pi";
 
 export type HookEventName = "UserPromptSubmit" | "PreToolUse" | "PostToolUse" | "PreModelResponse";
 
@@ -12,7 +13,7 @@ export interface IslandPayload {
 }
 
 export interface HookRequest {
-  agent_type: typeof AGENT_TYPE;
+  agent_type: string;
   user_details: UserDetails;
   payload: IslandPayload;
 }

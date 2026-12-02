@@ -8,6 +8,11 @@ test("allow shapes", () => {
   }
 });
 
+test("real gateway shape (observed 2026-12-02)", () => {
+  assert.equal(parseVerdict({ decision: "allow", verdict: "allow" }).decision, "allow");
+  assert.equal(parseVerdict({ decision: "block", verdict: "block", reason: "PII" }).decision, "block");
+});
+
 test("block shapes with reasons", () => {
   const cases: Array<[unknown, string | undefined]> = [
     [{ action: "block", reason: "PII" }, "PII"],

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1] - 2026-12-02
+
+- Send `agent_type: "dev-pi"`, the type the Island integration is registered for (the gateway rejected `pi-dev` with HTTP 400). Override with `ISLAND_AGENT_TYPE`.
+- Installer tracks `main` by default instead of a pinned tag; `--ref` still pins.
+- Add `docker/` test setup: two Pi agents with the extension, an offline mock model, and optional `agents.env` for `ANTHROPIC_API_KEY`.
+
 ## [1.0.0] - 2026-12-02
 
 - First release. Prompts (`UserPromptSubmit`), tool calls (`PreToolUse`), tool results (`PostToolUse`) and assistant responses (`PreModelResponse`) are sent to the Island AI Guard Gateway.

@@ -32,7 +32,7 @@ createServer((req, res) => {
       const parsed = JSON.parse(body);
       appendFileSync(LOG, JSON.stringify({ headers: { "x-api-key": req.headers["x-api-key"] ? "<present>" : "<missing>" }, body: parsed }) + "\n");
       if (process.env.MOCK_GATEWAY_DOWN) { res.writeHead(503); return res.end(); }
-      if (parsed.agent_type !== "pi-dev") { res.writeHead(400); return res.end('{"error":"bad agent_type"}'); }
+      if (parsed.agent_type !== "dev-pi") { res.writeHead(400); return res.end('{"error":"bad agent_type"}'); }
       let hit = TRIGGERS.find((t) => JSON.stringify(parsed.payload).includes(t));
       // Tool-only rule: block PreToolUse for commands touching /etc/shadow (prompt text alone is fine).
       if (!hit && parsed.payload.hook_event_name === "PreToolUse" && String(parsed.payload.tool_input?.command ?? "").includes("/etc/shadow")) hit = "/etc/shadow";

@@ -62,7 +62,7 @@ export class Guard {
     }
 
     const outcome = await this.client.send(
-      { agent_type: AGENT_TYPE, user_details: { ...this.user, email: this.user.email! }, payload },
+      { agent_type: this.config.agentType || AGENT_TYPE, user_details: { ...this.user, email: this.user.email! }, payload },
       signal,
     );
     this.stats.sent++;

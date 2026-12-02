@@ -11,6 +11,7 @@ export type FailMode = "closed" | "open";
 export interface GuardConfig {
   apiKey: string | undefined;
   gatewayUrl: string;
+  agentType: string;
   userEmail: string | undefined;
   mode: GuardMode;
   failMode: FailMode;
@@ -142,6 +143,7 @@ export function loadConfig(opts: LoadConfigOptions = {}): GuardConfig {
   return {
     apiKey: merged.ISLAND_API_KEY?.trim() || undefined,
     gatewayUrl,
+    agentType: merged.ISLAND_AGENT_TYPE?.trim() || "dev-pi",
     userEmail: merged.ISLAND_USER_EMAIL?.trim() || undefined,
     mode: parseEnum(merged.ISLAND_MODE, "ISLAND_MODE", ["enforce", "monitor", "off"] as const, "enforce", warnings),
     failMode: parseEnum(merged.ISLAND_FAIL_MODE, "ISLAND_FAIL_MODE", ["closed", "open"] as const, "closed", warnings),

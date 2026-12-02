@@ -9,7 +9,7 @@ A [Pi](https://pi.dev) coding-agent extension that sends every AI interaction to
 | `tool_result` | `PostToolUse` | The tool output is replaced with a redaction notice before the model or session sees it |
 | `message_end` (assistant text) | `PreModelResponse` | The assistant text (and its thinking) is replaced with a "Response withheld" notice in the session and on screen |
 
-`tool_use_id` is Pi's `toolCallId`, so a PreToolUse and its PostToolUse share it. `session_id` is the Pi session id. `agent_type` is always `pi-dev`.
+`tool_use_id` is Pi's `toolCallId`, so a PreToolUse and its PostToolUse share it. `session_id` is the Pi session id. `agent_type` is `dev-pi` (the type the Island integration is registered for; override with `ISLAND_AGENT_TYPE`).
 
 ## Install (one machine)
 
@@ -18,16 +18,16 @@ ISLAND_API_KEY=<key> ./scripts/install.sh --email you@company.com
 ```
 
 The script:
-1. runs `pi install git:gitlab.com/island3392137/pi-ai-guard@v1.0.0` (pinned tag)
+1. runs `pi install git:gitlab.com/island3392137/pi-ai-guard` (tracks `main`)
 2. writes `~/.pi/agent/island-guard.env` with mode `600`, and keeps an existing key unless `--force` is given
 3. runs `/island-guard test` against the gateway and fails if the gateway isn't reachable
 
 Each machine needs git read access to the GitLab project `island3392137/pi-ai-guard`: the user's own GitLab SSH key or credentials, or a read-only **deploy token** (Settings → Repository → Deploy tokens, scope `read_repository`). Store a deploy token in a git credential helper for `gitlab.com` (for example `git credential approve`, or the macOS keychain), never in a URL or script, so it stays out of the repo and shell history.
 
-Options: `--key-file <path>` (keeps the key out of shell history), `--ref <tag>`, `--email`, `--force`, `--skip-test`.
+Options: `--key-file <path>` (keeps the key out of shell history), `--ref <branch|tag|commit>` (pin instead of tracking `main`), `--email`, `--force`, `--skip-test`.
 
 ### Fleet rollout (10+ agents)
-- **Workstations:** push `install.sh` through MDM, SSH or Ansible, with `ISLAND_API_KEY` taken from your secret store. Rerunning it with `--ref vX.Y.Z` upgrades the machine.
+- **Workstations:** push `install.sh` through MDM, SSH or Ansible, with `ISLAND_API_KEY` taken from your secret store. Machines track `main`: run `pi update` (or rerun the script) to pick up the latest. Anything merged to `main` reaches every machine on its next update, so review changes before merging.
 - **Headless / CI agents:** skip the env file. Inject `ISLAND_API_KEY` and `ISLAND_USER_EMAIL` as secret environment variables and add the package with `pi install`.
 - **Check a machine:** run `pi`, then `/island-guard status`. The footer shows `🛡 Island`, `🛡 Island: offline`, or `🛡 Island: not configured`.
 
@@ -40,6 +40,7 @@ Precedence, highest first: process environment, then `$ISLAND_GUARD_ENV_FILE`, t
 | `ISLAND_API_KEY` | **required** | Sent as `x-api-key`. Never logged; shown masked in `/island-guard status` |
 | `ISLAND_USER_EMAIL` | `git config --global user.email` | `user_details.email`. Required |
 | `ISLAND_GATEWAY_URL` | eu-central-1 hook URL | Override for another region or staging |
+| `ISLAND_AGENT_TYPE` | `dev-pi` | `agent_type` sent to the gateway; must match the Island integration |
 | `ISLAND_MODE` | `enforce` | `enforce` blocks on deny. `monitor` sends events but never blocks. `off` sends nothing |
 | `ISLAND_FAIL_MODE` | `closed` | What happens with no verdict (unreachable, timeout, non-2xx, missing key or email). `closed` blocks; `open` allows with a warning |
 | `ISLAND_TIMEOUT_MS` | `5000` | Timeout per attempt |
@@ -78,6 +79,19 @@ Design choices:
 - Not sent: thinking blocks (they are removed when a response is blocked), image bytes (sent as `[image]`), and the user's own `!` shell commands.
 - `PreModelResponse` is sent for every assistant message that has text, including text that comes before tool calls.
 
+## Docker test agents
+
+`docker/` runs two Pi agents (`pi-agent-1`, `pi-agent-2`) with this checkout's extension installed:
+
+```bash
+docker compose -f docker/compose.yaml up -d --build
+docker exec -it pi-agent-1 pi
+```
+
+- `island-guard.env` in the repo root is mounted read-only into each agent. It is git-ignored and never copied into the image.
+- Without a model key, the agents use an offline mock model. Put `ANTHROPIC_API_KEY=...` (and optionally `PI_MODEL=...`) in `agents.env` in the repo root, then `up -d --force-recreate`.
+- Check the gateway from inside an agent: `docker exec pi-agent-1 pi -p "/island-guard test" </dev/null`.
+
 ## Development
 
 ```bash
@@ -102,5 +116,5 @@ The mock blocks payloads that contain `4111111111111111` or `BLOCK_ME`, and bloc
 ### Verification against the real gateway
 1. Put a real key in `~/.pi/agent/island-guard.env` (never in this repo) and run `/island-guard test`.
 2. Send a prompt that contains a synthetic card number (`4111 1111 1111 1111`) and capture the response with `ISLAND_DEBUG=true`.
-3. Check that the event shows up in the Island console under agent type **pi-dev** with the right session id and email.
+3. Check that the event shows up in the Island console under agent type **dev-pi** with the right session id and email.
 4. Add the captured verdict body as a fixture in `test/verdict.test.ts`.

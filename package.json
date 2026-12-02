@@ -1,6 +1,6 @@
 {
   "name": "@island-io/pi-ai-guard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Island AI Guard extension for the Pi coding agent: forwards prompts, tool calls, tool results and model responses to the Island AI Guard Gateway for DLP and policy enforcement.",
   "type": "module",
   "private": true,

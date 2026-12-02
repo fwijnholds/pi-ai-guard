@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install / upgrade the Island AI Guard extension for Pi on this machine.
 #
-#   ISLAND_API_KEY=... ./install.sh [--email user@corp.com] [--ref v1.0.0] [--force] [--skip-test]
+#   ISLAND_API_KEY=... ./install.sh [--email user@corp.com] [--ref <branch|tag>] [--force] [--skip-test]
 #   ./install.sh --key-file /path/to/key.txt ...
 #
 # Idempotent: re-run with a new --ref to upgrade. An existing API key in the env file is kept
@@ -9,7 +9,7 @@
 set -euo pipefail
 
 REPO="git:gitlab.com/island3392137/pi-ai-guard"
-REF="v1.0.0"
+REF=""   # empty = track the default branch (main); `pi update` pulls the latest
 EMAIL="${ISLAND_USER_EMAIL:-}"
 KEY="${ISLAND_API_KEY:-}"
 FORCE=0
@@ -36,9 +36,9 @@ done
 command -v pi >/dev/null 2>&1 || die "pi is not on PATH (npm install -g @earendil-works/pi-coding-agent)"
 command -v git >/dev/null 2>&1 || die "git is required"
 
-# 1. Install the package (pinned ref). Re-running with a new ref upgrades it.
+# 1. Install the package. No ref tracks main; pass --ref to pin a branch, tag or commit.
 SOURCE="$REPO"
-[[ "$REPO" == git:* ]] && SOURCE="$REPO@$REF"
+[[ "$REPO" == git:* && -n "$REF" ]] && SOURCE="$REPO@$REF"
 info "Installing $SOURCE"
 pi install "$SOURCE"
 

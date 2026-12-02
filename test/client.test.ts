@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { IslandClient, type HookRequest } from "../src/client.ts";
 
 const req: HookRequest = {
-  agent_type: "pi-dev",
+  agent_type: "dev-pi",
   user_details: { email: "user@example.com" },
   payload: { session_id: "s1", hook_event_name: "PreToolUse", tool_name: "bash", tool_input: {}, tool_use_id: "c1" },
 };
