@@ -90,6 +90,7 @@ docker exec -it pi-agent-1 pi
 
 - `island-guard.env` in the repo root is mounted read-only into each agent. It is git-ignored and never copied into the image.
 - Without a model key, the agents use an offline mock model. Put `ANTHROPIC_API_KEY=...` (and optionally `PI_MODEL=...`) in `agents.env` in the repo root, then `up -d --force-recreate`.
+- Let the two agents talk to each other (every message goes through Island twice): `docker/chat.sh "Plan a team lunch" 6`.
 - Check the gateway from inside an agent: `docker exec pi-agent-1 pi -p "/island-guard test" </dev/null`.
 
 ## Development
