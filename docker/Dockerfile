@@ -12,9 +12,12 @@ COPY package.json CHANGELOG.md /opt/pi-ai-guard/
 COPY src /opt/pi-ai-guard/src
 # Offline model so the agents work without a provider key (fake OpenAI-compatible endpoint)
 COPY test/e2e/mock-server.ts test/e2e/mock-provider.ts /opt/mock/
+# send_to_agent tool + listener so the test agents can message each other
+COPY docker/agent-link /opt/agent-link
 
 RUN pi install /opt/pi-ai-guard \
  && pi install /opt/mock/mock-provider.ts \
+ && pi install /opt/agent-link/extension.ts \
  && node -e 'const f="/root/.pi/agent/settings.json",fs=require("fs"),s=JSON.parse(fs.readFileSync(f));s.defaultProvider="mock";s.defaultModel="mock-model";fs.writeFileSync(f,JSON.stringify(s,null,2))' \
  && cat /root/.pi/agent/settings.json
 
