@@ -4,12 +4,12 @@
 #   ISLAND_API_KEY=... ./install.sh [--email user@corp.com] [--ref <branch|tag>] [--force] [--skip-test]
 #   ./install.sh --key-file /path/to/key.txt ...
 #
-# Idempotent: re-run with a new --ref to upgrade. An existing API key in the env file is kept
+# Idempotent: re-run (or `pi update --extensions`) to pick up the latest main; --ref pins a branch, tag or commit. An existing API key in the env file is kept
 # unless --force is given. The key is never echoed.
 set -euo pipefail
 
 REPO="git:gitlab.com/island3392137/pi-ai-guard"
-REF=""   # empty = track the default branch (main); `pi update` pulls the latest
+REF=""   # empty = track the default branch (main); `pi update --extensions` pulls the latest
 EMAIL="${ISLAND_USER_EMAIL:-}"
 KEY="${ISLAND_API_KEY:-}"
 FORCE=0

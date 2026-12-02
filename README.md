@@ -11,9 +11,17 @@ A [Pi](https://pi.dev) coding-agent extension that sends every AI interaction to
 
 `tool_use_id` is Pi's `toolCallId`, so a PreToolUse and its PostToolUse share it. `session_id` is the Pi session id. `agent_type` is `dev-pi` (the type the Island integration is registered for; override with `ISLAND_AGENT_TYPE`).
 
+## Requirements
+
+- Pi 1.7 or later (`npm install -g @earendil-works/pi-coding-agent`), on Node.js 22.19 or later
+- git, and read access to this repository (see below)
+- An Island AI Guard API key, and an Island integration for Pi (agent type `dev-pi`)
+
 ## Install (one machine)
 
 ```bash
+git clone https://gitlab.com/island3392137/pi-ai-guard.git
+cd pi-ai-guard
 ISLAND_API_KEY=<key> ./scripts/install.sh --email you@company.com
 ```
 
@@ -24,10 +32,19 @@ The script:
 
 Each machine needs git read access to the GitLab project `island3392137/pi-ai-guard`: the user's own GitLab SSH key or credentials, or a read-only **deploy token** (Settings → Repository → Deploy tokens, scope `read_repository`). Store a deploy token in a git credential helper for `gitlab.com` (for example `git credential approve`, or the macOS keychain), never in a URL or script, so it stays out of the repo and shell history.
 
-Options: `--key-file <path>` (keeps the key out of shell history), `--ref <branch|tag|commit>` (pin instead of tracking `main`), `--email`, `--force`, `--skip-test`.
+Options: `--key-file <path>` (keeps the key out of shell history), `--ref <branch|tag|commit>` (pin instead of tracking `main`), `--source <path>` (install from a local checkout instead of GitLab, for machines without GitLab access), `--email`, `--force`, `--skip-test`.
+
+### Update and remove
+
+```bash
+pi update git:gitlab.com/island3392137/pi-ai-guard      # pull the latest main (or: pi update --extensions)
+pi remove git:gitlab.com/island3392137/pi-ai-guard      # uninstall
+```
+
+After an update Pi shows the new [CHANGELOG](CHANGELOG.md) entries on its next start. Removing the package leaves `~/.pi/agent/island-guard.env` in place; delete it yourself if you no longer need the key on that machine.
 
 ### Fleet rollout (10+ agents)
-- **Workstations:** push `install.sh` through MDM, SSH or Ansible, with `ISLAND_API_KEY` taken from your secret store. Machines track `main`: run `pi update` (or rerun the script) to pick up the latest. Anything merged to `main` reaches every machine on its next update, so review changes before merging.
+- **Workstations:** push `install.sh` through MDM, SSH or Ansible, with `ISLAND_API_KEY` taken from your secret store. Machines track `main`: run `pi update --extensions` (or rerun the script) to pick up the latest. Anything merged to `main` reaches every machine on its next update, so review changes before merging.
 - **Headless / CI agents:** skip the env file. Inject `ISLAND_API_KEY` and `ISLAND_USER_EMAIL` as secret environment variables and add the package with `pi install`.
 - **Check a machine:** run `pi`, then `/island-guard status`. The footer shows `🛡 Island`, `🛡 Island: offline`, or `🛡 Island: not configured`.
 
@@ -52,6 +69,9 @@ Precedence, highest first: process environment, then `$ISLAND_GUARD_ENV_FILE`, t
 `user_details` also carries `os_username`, `hostname`, `client_platform` and `client_version` (`pi/<ver> island-guard/<ver>`).
 
 ## Commands
+
+Run these inside Pi:
+
 - `/island-guard status`: shows mode, gateway, masked key, user, and sent/blocked/failure counters
 - `/island-guard test`: sends a benign event and reports the HTTP status and verdict
 - `/island-guard reload`: re-reads the env file without restarting Pi
@@ -74,10 +94,22 @@ Design choices:
 - **The gate sits at the last point Pi allows it.** Blocked tool output and responses are replaced before they are persisted or sent to the model again.
 
 ## Known limitations
-- **Verdict schema is provisional.** The gateway contract only says "a JSON verdict". `verdict.ts` recognises `action`/`decision`/`verdict`/`permissionDecision` equal to `block`/`deny`, plus `allowed:false`, `blocked:true` and `continue:false`, at the top level or one level down. Any other 2xx body is treated as **allow**. Pin this to the real response shape once you have captured one (see Verification).
+- **Verdict parsing is tolerant.** The gateway answers allow with `{"decision":"allow","verdict":"allow"}` (captured from the real gateway). A block is expected to use the same fields with `block`; a real block response has not been captured yet. `verdict.ts` also recognises `action`/`permissionDecision` equal to `block`/`deny`, plus `allowed:false`, `blocked:true` and `continue:false`, at the top level or one level down. Any other 2xx body is treated as **allow**.
 - **Streaming exposure.** The assistant text streams before `PreModelResponse` can be checked. The TUI hides it while streaming (`ISLAND_HOLD_STREAM`), but in `-p` and `--mode json` the text is written to stdout as it arrives. The session and context still get the replaced message.
 - Not sent: thinking blocks (they are removed when a response is blocked), image bytes (sent as `[image]`), and the user's own `!` shell commands.
 - `PreModelResponse` is sent for every assistant message that has text, including text that comes before tool calls.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `HTTP 400 ... Unsupported agent_type` | The Island integration is registered for a different agent type. Set `ISLAND_AGENT_TYPE` to the type named in the error |
+| `HTTP 401` or `403` | Wrong or revoked `ISLAND_API_KEY` |
+| Footer shows `🛡 Island: not configured`, every prompt blocked | No API key or no email found. Check `/island-guard status`, then fix the env file and run `/island-guard reload` |
+| Footer shows `🛡 Island: offline`, prompts blocked | The gateway is unreachable or timing out, and fail mode is `closed`. Check network access to the gateway host, or set `ISLAND_FAIL_MODE=open` if allowing without inspection is acceptable |
+| `pi install` asks for a GitLab password | The machine has no read access over HTTPS. Use a deploy token in a git credential helper, or install from a local checkout with `--source` |
+
+Add `ISLAND_DEBUG=true` to see the HTTP status and timing of every attempt on stderr (payloads are never logged).
 
 ## Development
 
@@ -101,7 +133,7 @@ PI_OFFLINE=1 ISLAND_GATEWAY_URL=http://127.0.0.1:8787/hook ISLAND_API_KEY=test I
 The mock blocks payloads that contain `4111111111111111` or `BLOCK_ME`, and blocks tool calls that touch `/etc/shadow`. `RUN[cmd]` makes the mock model call `bash`, and `LEAK` makes it answer with a card number.
 
 ### Verification against the real gateway
-1. Put a real key in `~/.pi/agent/island-guard.env` (never in this repo) and run `/island-guard test`.
-2. Send a prompt that contains a synthetic card number (`4111 1111 1111 1111`) and capture the response with `ISLAND_DEBUG=true`.
-3. Check that the event shows up in the Island console under agent type **dev-pi** with the right session id and email.
-4. Add the captured verdict body as a fixture in `test/verdict.test.ts`.
+1. Put a real key in `~/.pi/agent/island-guard.env` (never in this repo) and run `/island-guard test`. Expect `Island AI Guard OK: HTTP 200, verdict allow`.
+2. Run a prompt, a tool call and a response with `ISLAND_DEBUG=true` and check that all four event types return HTTP 200.
+3. Check that the events show up in the Island console under agent type **dev-pi** with the right session id, host and email.
+4. With a blocking DLP policy enabled in Island, send a synthetic card number (`4111 1111 1111 1111`) and confirm it is blocked. Add the captured block body as a fixture in `test/verdict.test.ts`.
