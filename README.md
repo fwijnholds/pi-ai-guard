@@ -79,23 +79,6 @@ Design choices:
 - Not sent: thinking blocks (they are removed when a response is blocked), image bytes (sent as `[image]`), and the user's own `!` shell commands.
 - `PreModelResponse` is sent for every assistant message that has text, including text that comes before tool calls.
 
-## Docker test agents
-
-`docker/` runs two Pi agents (`pi-agent-1`, `pi-agent-2`) with this checkout's extension installed:
-
-```bash
-docker/agents.sh             # start (builds if needed) and health-check both agents
-docker exec -it pi-agent-1 pi
-```
-
-`docker/agents.sh restart` rebuilds from this checkout, `status` re-runs the health check, and `stop` removes the containers.
-
-- `island-guard.env` in the repo root is mounted read-only into each agent. It is git-ignored and never copied into the image.
-- Without a model key, the agents use an offline mock model. Put `ANTHROPIC_API_KEY=...` (and optionally `PI_MODEL=...`) in `agents.env` in the repo root, then `up -d --force-recreate`.
-- Let the two agents talk to each other (every message goes through Island twice): `docker/chat.sh "Plan a team lunch" 6`.
-- In an interactive session, ask an agent to message the other ("ask pi-agent-2 to …"): its `send_to_agent` tool posts to the other container, which answers with its own Pi run and returns the reply. Island sees PreToolUse/PostToolUse on the sender and UserPromptSubmit/PreModelResponse on the receiver. Incoming messages are logged in `/tmp/agent-link.log`; the receiver cannot forward a message again (no loops).
-- Check the gateway from inside an agent: `docker exec pi-agent-1 pi -p "/island-guard test" </dev/null`.
-
 ## Development
 
 ```bash
