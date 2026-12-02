@@ -1,0 +1,38 @@
+{
+  "name": "@island-io/pi-ai-guard",
+  "version": "1.0.0",
+  "description": "Island AI Guard extension for the Pi coding agent: forwards prompts, tool calls, tool results and model responses to the Island AI Guard Gateway for DLP and policy enforcement.",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "keywords": [
+    "pi-package",
+    "island",
+    "dlp",
+    "ai-guard"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/island-io/pi-ai-guard.git"
+  },
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test --experimental-strip-types test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.7.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
