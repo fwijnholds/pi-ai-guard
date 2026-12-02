@@ -18,11 +18,11 @@ ISLAND_API_KEY=<key> ./scripts/install.sh --email you@company.com
 ```
 
 The script:
-1. runs `pi install git:github.com/island-io/pi-ai-guard@v1.0.0` (pinned tag)
+1. runs `pi install git:gitlab.com/island3392137/pi-ai-guard@v1.0.0` (pinned tag)
 2. writes `~/.pi/agent/island-guard.env` with mode `600`, and keeps an existing key unless `--force` is given
 3. runs `/island-guard test` against the gateway and fails if the gateway isn't reachable
 
-The repo is private, so each machine needs git read access to `island-io/pi-ai-guard` (the user's GitHub credentials, or a read-only deploy key).
+Each machine needs git read access to the GitLab project `island3392137/pi-ai-guard`: the user's own GitLab SSH key or credentials, or a read-only **deploy token** (Settings → Repository → Deploy tokens, scope `read_repository`). Store a deploy token in a git credential helper for `gitlab.com` (for example `git credential approve`, or the macOS keychain), never in a URL or script, so it stays out of the repo and shell history.
 
 Options: `--key-file <path>` (keeps the key out of shell history), `--ref <tag>`, `--email`, `--force`, `--skip-test`.
 

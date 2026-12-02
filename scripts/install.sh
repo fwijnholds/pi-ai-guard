@@ -8,7 +8,7 @@
 # unless --force is given. The key is never echoed.
 set -euo pipefail
 
-REPO="git:github.com/island-io/pi-ai-guard"
+REPO="git:gitlab.com/island3392137/pi-ai-guard"
 REF="v1.0.0"
 EMAIL="${ISLAND_USER_EMAIL:-}"
 KEY="${ISLAND_API_KEY:-}"

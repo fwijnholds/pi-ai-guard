@@ -13,7 +13,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/island-io/pi-ai-guard.git"
+    "url": "git+https://gitlab.com/island3392137/pi-ai-guard.git"
   },
   "pi": {
     "extensions": [
