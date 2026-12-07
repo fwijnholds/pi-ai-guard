@@ -31,7 +31,7 @@
     "node": ">=22.6"
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "^1.7.0",
+    "@earendil-works/pi-coding-agent": "^1.8.0",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
   }
