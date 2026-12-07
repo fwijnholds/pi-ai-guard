@@ -20,25 +20,25 @@ A [Pi](https://pi.dev) coding-agent extension that sends every AI interaction to
 ## Install (one machine)
 
 ```bash
-git clone https://gitlab.com/island3392137/pi-ai-guard.git
+git clone https://github.com/fwijnholds/pi-ai-guard.git
 cd pi-ai-guard
 ISLAND_API_KEY=<key> ./scripts/install.sh --email you@company.com
 ```
 
 The script:
-1. runs `pi install git:gitlab.com/island3392137/pi-ai-guard` (tracks `main`)
+1. runs `pi install git:github.com/fwijnholds/pi-ai-guard` (tracks `main`)
 2. writes `~/.pi/agent/island-guard.env` with mode `600`, and keeps an existing key unless `--force` is given
 3. runs `/island-guard test` against the gateway and fails if the gateway isn't reachable
 
-Each machine needs git read access to the GitLab project `island3392137/pi-ai-guard`: the user's own GitLab SSH key or credentials, or a read-only **deploy token** (Settings → Repository → Deploy tokens, scope `read_repository`). Store a deploy token in a git credential helper for `gitlab.com` (for example `git credential approve`, or the macOS keychain), never in a URL or script, so it stays out of the repo and shell history.
+The repository is private, so each machine needs git read access to `fwijnholds/pi-ai-guard` on GitHub: the user's own GitHub credentials (`gh auth login` then `gh auth setup-git`), or a **fine-grained personal access token** limited to this repository with read-only `Contents` permission. Store a token in a git credential helper for `github.com` (for example `git credential approve`, or the macOS keychain), never in a URL or script, so it stays out of the repo and shell history.
 
-Options: `--key-file <path>` (keeps the key out of shell history), `--ref <branch|tag|commit>` (pin instead of tracking `main`), `--source <path>` (install from a local checkout instead of GitLab, for machines without GitLab access), `--email`, `--force`, `--skip-test`.
+Options: `--key-file <path>` (keeps the key out of shell history), `--ref <branch|tag|commit>` (pin instead of tracking `main`), `--source <path>` (install from a local checkout instead of GitHub, for machines without GitHub access), `--email`, `--force`, `--skip-test`.
 
 ### Update and remove
 
 ```bash
-pi update git:gitlab.com/island3392137/pi-ai-guard      # pull the latest main (or: pi update --extensions)
-pi remove git:gitlab.com/island3392137/pi-ai-guard      # uninstall
+pi update git:github.com/fwijnholds/pi-ai-guard      # pull the latest main (or: pi update --extensions)
+pi remove git:github.com/fwijnholds/pi-ai-guard      # uninstall
 ```
 
 After an update Pi shows the new [CHANGELOG](CHANGELOG.md) entries on its next start. Removing the package leaves `~/.pi/agent/island-guard.env` in place; delete it yourself if you no longer need the key on that machine.
@@ -78,6 +78,8 @@ Run these inside Pi:
 
 ## Architecture
 
+For how the extension plugs into Pi (loading, lifecycle, hook mapping, request format, decision matrix, headless use, other extensions, enforcement boundaries), see [docs/pi-integration.md](docs/pi-integration.md).
+
 ```
 src/index.ts     Pi extension factory: wires hooks, markdown hold-back, /island-guard, footer status
 src/guard.ts     Policy: mode (enforce/monitor/off) × fail mode (closed/open) → block | allow(+warning)
@@ -107,7 +109,7 @@ Design choices:
 | `HTTP 401` or `403` | Wrong or revoked `ISLAND_API_KEY` |
 | Footer shows `🛡 Island: not configured`, every prompt blocked | No API key or no email found. Check `/island-guard status`, then fix the env file and run `/island-guard reload` |
 | Footer shows `🛡 Island: offline`, prompts blocked | The gateway is unreachable or timing out, and fail mode is `closed`. Check network access to the gateway host, or set `ISLAND_FAIL_MODE=open` if allowing without inspection is acceptable |
-| `pi install` asks for a GitLab password | The machine has no read access over HTTPS. Use a deploy token in a git credential helper, or install from a local checkout with `--source` |
+| `pi install` asks for a GitHub password | The machine has no read access over HTTPS. Use `gh auth setup-git`, or a fine-grained token in a git credential helper, or install from a local checkout with `--source` |
 
 Add `ISLAND_DEBUG=true` to see the HTTP status and timing of every attempt on stderr (payloads are never logged).
 

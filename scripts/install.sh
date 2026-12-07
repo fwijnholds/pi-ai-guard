@@ -8,7 +8,7 @@
 # unless --force is given. The key is never echoed.
 set -euo pipefail
 
-REPO="git:gitlab.com/island3392137/pi-ai-guard"
+REPO="git:github.com/fwijnholds/pi-ai-guard"
 REF=""   # empty = track the default branch (main); `pi update --extensions` pulls the latest
 EMAIL="${ISLAND_USER_EMAIL:-}"
 KEY="${ISLAND_API_KEY:-}"

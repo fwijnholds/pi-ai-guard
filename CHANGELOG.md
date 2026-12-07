@@ -4,7 +4,7 @@
 
 - Send `agent_type: "dev-pi"`, the type the Island integration is registered for (the gateway rejected `pi-dev` with HTTP 400). Override with `ISLAND_AGENT_TYPE`.
 - Installer tracks `main` by default instead of a pinned tag; `--ref` still pins.
-- Docs: requirements, update and remove, troubleshooting, and the verdict shape captured from the real gateway.
+- Docs: requirements, update and remove, troubleshooting, the verdict shape captured from the real gateway, and a Pi integration guide (`docs/pi-integration.md`).
 
 ## [1.0.0] - 2026-12-02
 
